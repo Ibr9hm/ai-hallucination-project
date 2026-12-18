@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Can we trust what AI tells us? - School Project</title>
+<style>
+  :root{
+    --ink:#ffffff;--text:#c9ccd1;--muted:#9aa0a6;--line:#3c4043;
+    --blue:#8ab4f8;--blue-soft:#1e2836;--bg:#0e0f11;--panel:#15171a;--card:#1b1d21;--soft:#1b1d21;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,"Helvetica Neue",sans-serif;
+    font-size:17px;line-height:1.7;-webkit-font-smoothing:antialiased}
+  h1,h2,h3,h4,b,strong,th{color:var(--ink)}
+  ::selection{background:#2b3a52;color:#fff}
+  a{color:var(--blue);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:820px;margin:0 auto;padding:0 24px}
+
+  nav{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:1px solid var(--line)}
+  nav .bar{max-width:1100px;margin:0 auto;padding:0 24px;height:62px;display:flex;align-items:center;gap:24px}
+  nav .brand{font-size:19px;color:var(--ink);font-weight:500;display:flex;align-items:center;gap:10px;white-space:nowrap}
+  nav .dot{width:10px;height:10px;border-radius:50%;background:var(--blue);display:inline-block}
+  nav .links{margin-left:auto;display:flex;gap:22px;flex-wrap:wrap}
+  nav .links a{font-size:14px;color:var(--muted)}
+  nav .links a:hover{color:var(--ink);text-decoration:none}
+  nav .links a.on{color:var(--blue)}
+
+  header.hero{padding:64px 0 4px;text-align:center}
+  header.hero h1{font-size:42px;line-height:1.16;font-weight:500;letter-spacing:-1px;margin:0 auto 16px;max-width:680px}
+  header.hero p.sub{font-size:19px;color:var(--muted);max-width:580px;margin:0 auto;line-height:1.6}
+  .tagline{display:inline-block;margin-bottom:20px;padding:5px 14px;border-radius:100px;background:var(--blue-soft);color:var(--blue);font-size:13px;font-weight:500}
+
+  section{padding:48px 0;border-top:1px solid var(--line);margin-top:44px}
+  .kicker{font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:var(--blue);font-weight:600;margin:0 0 8px}
+  h2{font-size:30px;line-height:1.25;font-weight:500;letter-spacing:-.5px;margin:0 0 16px}
+  h3{font-size:18px;font-weight:600;margin:0 0 8px}
+  p{margin:0 0 16px}
+  .lead{font-size:19px;line-height:1.6}
+
+  .def{border-left:3px solid var(--blue);padding:2px 0 2px 18px;margin:22px 0;font-size:19px;line-height:1.55}
+  .def small{display:block;font-size:14px;color:var(--muted);margin-top:8px}
+
+  .src{font-size:13.5px;line-height:1.55;color:var(--muted);border-top:1px solid var(--line);padding-top:10px;margin:14px 0 0}
+  .src b{color:var(--ink);font-weight:600}
+  .src a{word-break:break-word}
+
+  .card{border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:0 0 14px;background:var(--card)}
+  .card h3{display:flex;align-items:baseline;gap:9px}
+  .num{color:var(--blue);font-size:13px;font-weight:600;border:1px solid var(--blue);border-radius:50%;width:22px;height:22px;flex:0 0 22px;display:inline-flex;align-items:center;justify-content:center;line-height:1}
+  .card p{margin:0 0 10px;font-size:16px}
+  .card p:last-of-type{margin-bottom:0}
+  .card .src{margin-top:12px;border-top:0;padding-top:0}
+
+  .statline{display:flex;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin:18px 0 0}
+  .statline .big{font-size:28px;font-weight:600;letter-spacing:-1px;color:var(--blue);line-height:1.1;white-space:nowrap}
+  .statline p{margin:0;font-size:15px;line-height:1.5}
+
+  .quiz{border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:20px 0 0;background:var(--card)}
+  .quiz .qhead{font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .qitem{border-top:1px solid var(--line);padding:14px 0}
+  .qitem:first-of-type{border-top:0;padding-top:0}
+  .qitem .claim{font-size:16px;margin:0 0 10px}
+  .qbtn{font:inherit;font-size:14px;padding:6px 14px;border-radius:100px;border:1px solid var(--blue);background:transparent;color:var(--blue);cursor:pointer}
+  .qbtn:hover{background:var(--blue-soft)}
+  .verdict{display:none;margin-top:10px;font-size:15px;line-height:1.55}
+  .verdict.show{display:block}
+  .verdict .tag{font-weight:600;letter-spacing:.4px;text-transform:uppercase;font-size:12px;padding:2px 8px;border-radius:4px;margin-right:8px}
+  .verdict.real .tag{background:#1e2836;color:#a8c7fa;border:1px solid #3b5a86}
+  .verdict.fake .tag{background:#2a2d31;color:#e8eaed;border:1px solid #4a4d51}
+
+  .tablewrap{overflow-x:auto;margin:22px 0 0;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;min-width:620px;font-size:15.5px;line-height:1.55}
+  th,td{text-align:left;padding:15px 17px;vertical-align:top;border-bottom:1px solid var(--line)}
+  thead th{background:var(--card);font-size:14px;font-weight:600;color:var(--ink)}
+  thead th:first-child{color:var(--muted);font-weight:500}
+  tbody tr:last-child td{border-bottom:0}
+  tbody th{font-weight:600;width:116px;color:var(--ink);background:var(--bg)}
+  tbody tr:nth-child(even) td{background:#14161a}
+
+  .sources{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:20px 0 0}
+  .sources h4{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+  .sources ol{margin:0;padding-left:20px}
+  .sources li{font-size:14px;line-height:1.55;color:var(--muted);margin-bottom:8px}
+  .sources li:last-child{margin-bottom:0}
+  .sources b{color:var(--ink)}
+
+  ol.steps{counter-reset:s;list-style:none;padding:0;margin:20px 0 0}
+  ol.steps li{counter-increment:s;position:relative;padding-left:40px;margin-bottom:14px;font-size:16.5px}
+  ol.steps li::before{content:counter(s);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center}
+
+  .answer{border:1px solid var(--blue);border-radius:12px;padding:22px 24px;margin:20px 0 0}
+  .answer .q{font-size:14px;letter-spacing:.4px;text-transform:uppercase;color:var(--blue);font-weight:600;margin:0 0 10px}
+  .answer p:last-child{margin-bottom:0}
+
+  footer{border-top:1px solid var(--line);margin-top:56px;padding:36px 0 64px;background:var(--panel)}
+  footer h4{font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+  footer ul{list-style:none;padding:0;margin:0 0 22px}
+  footer li{font-size:13.5px;color:var(--muted);margin-bottom:8px;line-height:1.5}
+  footer .note{font-size:13.5px;color:var(--muted);margin:0}
+
+  @media (max-width:760px){
+    header.hero h1{font-size:32px}
+    h2{font-size:25px}
+    nav .links{display:none}
+    section{padding:38px 0;margin-top:32px}
+    .statline{flex-direction:column;align-items:flex-start;gap:8px}
+  }
+  @media print{
+    @page{size:A4;margin:0}
+    html,body{background:#0e0f11 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    body{font-size:10pt;line-height:1.45}
+    nav{display:none}
+    .wrap{max-width:none;padding:0 15mm}
+    header.hero{padding:14mm 0 4pt}
+    header.hero h1{font-size:21pt;margin-bottom:5pt}
+    header.hero p.sub{font-size:10.5pt}
+    .tagline{margin-bottom:8pt;font-size:7.5pt;padding:3px 10px}
+    section{margin-top:0;padding:11pt 0;border-top:1px solid #3c4043}
+    h2{font-size:15pt;margin-bottom:6pt}
+    h3{font-size:11pt;margin-bottom:4pt}
+    p{margin-bottom:7pt}
+    .lead{font-size:10.5pt}
+    .def{font-size:11pt;margin:10pt 0;padding:2px 0 2px 14px}
+    .def small{font-size:8pt;margin-top:5pt}
+    .card{padding:12pt 14pt;margin-bottom:8pt}
+    .card p{font-size:9.5pt;margin-bottom:5pt}
+    .statline{padding:9pt 12pt;margin-top:10pt}
+    .statline .big{font-size:16pt}
+    .statline p{font-size:9pt}
+    .quiz{padding:12pt 14pt;margin-top:10pt}
+    .qitem{padding:8pt 0}
+    .qitem .claim{font-size:9.5pt;margin-bottom:5pt}
+    .qbtn{font-size:8.5pt;padding:3px 9px}
+    ol.steps{margin-top:10pt}
+    ol.steps li{font-size:9.5pt;margin-bottom:7pt;padding-left:26px}
+    ol.steps li::before{width:17px;height:17px;font-size:8pt}
+    table{min-width:0;font-size:8pt;line-height:1.4}
+    th,td{padding:6pt 7pt}
+    tbody th{width:22mm}
+    .sources{padding:12pt 14pt;margin-top:10pt}
+    .sources li,footer li{font-size:7.5pt;margin-bottom:4pt}
+    .answer{padding:12pt 14pt;margin-top:10pt}
+    .src{font-size:7.5pt;padding-top:5pt;margin-top:6pt}
+    footer{page-break-before:always;margin:0;padding:26mm 0 16mm;min-height:296mm;box-sizing:border-box;border-top:none}
+    footer h4{font-size:8pt;margin-bottom:14pt;letter-spacing:1.6px}
+    footer li{font-size:9pt;margin-bottom:9pt;line-height:1.5}
+    footer .note{font-size:9pt;margin-top:18pt;padding-top:14pt;border-top:1px solid #2a2d31}
+    a{color:#8ab4f8 !important;text-decoration:none}
+    .card,.statline,.sources,.answer,footer,.tablewrap,ol.steps li,.qitem{page-break-inside:avoid}
+    .chatcard,.quiz{page-break-inside:auto}
+    #table{page-break-before:always}
+    #table .kicker,#table h2,#table p.lead{page-break-after:avoid}
+    #table p.lead{page-break-inside:avoid}
+    #chat .kicker,#chat h2,#chat p:first-of-type,#check .kicker,#check h2{page-break-after:avoid}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="bar">
+    <span class="brand"><span class="dot"></span>Can we trust AI?</span>
+    <div class="links">
+      <a href="#genai">GenAI</a>
+      <a href="#hallucination">Hallucination</a>
+      <a href="#check">How to check</a>
+      <a href="#table">Rules vs data</a>
+      <a href="#conclusion">Conclusion</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="tagline">Group project &middot; Artificial Intelligence</span>
+    <h1>Can we trust what AI tells us?</h1>
+    <p class="sub">My part of the project is generative AI. I explain what it is and why it makes things up. Then I show how I check an answer before I use it.</p>
+  </div>
+</header>
+
+<section id="genai">
+  <div class="wrap">
+    <p class="kicker">1 &middot; GenAI</p>
+    <h2>Generative AI, in plain words</h2>
+
+    <p class="lead">Generative AI is the kind of AI that makes something new when you ask it. You type a question, and something comes back that was not there before.</p>
+
+    <p>IBM says these models can create "complex original content such as long-form text, high-quality images, realistic video or audio" when you give them a prompt. ChatGPT, Gemini and Claude all work this way.</p>
+
+    <p>It learned by reading a huge amount of text from the internet. From that text it picked up which words usually come after other words. When you ask it something, it writes the answer one word at a time. Each word it picks is the one that fits best after the word before it.</p>
+
+    <p>So do not treat it like a search engine.</p>
+
+    <p>There is no list of true facts inside it. It is a machine that writes text, and it is very good at sounding right.</p>
+
+    <p class="src"><b>Source:</b> IBM, "What is artificial intelligence (AI)?" <a href="https://www.ibm.com/think/topics/artificial-intelligence" target="_blank" rel="noopener">ibm.com/think/topics/artificial-intelligence</a></p>
+  </div>
+</section>
+
+<section id="hallucination">
+  <div class="wrap">
+    <p class="kicker">2 &middot; Hallucination</p>
+    <h2>When the AI makes something up</h2>
+
+    <div class="def">
+      "A response generated by AI that contains false or misleading information presented as fact."
+      <small>That is Wikipedia's definition, and it is the clearest one I found.</small>
+    </div>
+
+    <p>The AI is not lying on purpose. It does not know the answer is wrong, so it cannot hide it. When it does not know something, it does not stop and say "I don't know". It fills the gap with something that sounds right. A name that sounds real. A paper that should exist.</p>
+
+    <p>Why does it do that? Because it is guessing the next word, not looking up a fact. A sentence can fit well and still be false. The internet it learned from is full of jokes and mistakes too. The glue on pizza answer below came from a joke comment on Reddit, and the AI did not know it was a joke.</p>
+
+    <p class="src"><b>Source:</b> Wikipedia, <a href="https://en.wikipedia.org/wiki/Hallucination_(artificial_intelligence)" target="_blank" rel="noopener">Hallucination (artificial intelligence)</a> &middot; BBC News on the Reddit joke behind the glue answer. <a href="https://www.bbc.com/news/articles/cd11gzejgz4o" target="_blank" rel="noopener">bbc.com</a></p>
+
+    <h3 style="margin-top:34px">Three real times it happened</h3>
+    <p>I did not make these up. There is a news article under each one, so you can open it and check.</p>
+
+    <div class="card">
+      <h3><span class="num">1</span> The lawyer and the six cases that do not exist</h3>
+      <p>In 2023 a New York lawyer used ChatGPT to help write a court document. ChatGPT gave him six old cases to cite. None of them are real. The AI invented them and put real judges' names on them. The judge fined him and his firm $5,000.</p>
+      <p class="src"><b>Source:</b> Reuters, 26 June 2023. <a href="https://www.reuters.com/legal/new-york-lawyers-sanctioned-using-fake-chatgpt-cases-legal-brief-2023-06-22/" target="_blank" rel="noopener">reuters.com</a></p>
+    </div>
+
+    <div class="card">
+      <h3><span class="num">2</span> Google Bard and the space telescope</h3>
+      <p>In February 2023, in its first demo, Google's Bard said the James Webb telescope took "the very first pictures of a planet outside of our own solar system". That is wrong. The picture was taken in 2004 by a telescope in Chile, years before James Webb was launched. Astronomers spotted the mistake in hours.</p>
+      <p class="src"><b>Source:</b> The Verge, 8 February 2023. <a href="https://www.theverge.com/2023/2/8/23590864/google-ai-chatbot-bard-mistake-error-exoplanet-demo" target="_blank" rel="noopener">theverge.com</a></p>
+    </div>
+
+    <div class="card">
+      <h3><span class="num">3</span> The airline that had to pay for its chatbot</h3>
+      <p>Air Canada's website chatbot told a man he could buy a full price ticket and claim the cheaper bereavement rate later. That was false. In court the airline argued the chatbot was "a separate legal entity". The tribunal did not accept that, and Air Canada had to pay him $812.</p>
+      <p class="src"><b>Source:</b> CBC News, 15 February 2024. <a href="https://www.cbc.ca/news/canada/british-columbia/air-canada-chatbot-lawsuit-1.7116416" target="_blank" rel="noopener">cbc.ca</a></p>
+    </div>
+
+    <div class="statline">
+      <div class="big">17&ndash;33%</div>
+      <p>AI tools sold to lawyers as "hallucination-free" still made things up this often in a Stanford test. That is about one answer in five, on a tool people pay for.</p>
+    </div>
+    <p class="src"><b>Source:</b> Magesh, Surani, Dahl, Suzgun, Manning and Ho, "Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools", Stanford, 2024. <a href="https://arxiv.org/abs/2405.20362" target="_blank" rel="noopener">arxiv.org/abs/2405.20362</a></p>
+
+    <h3 style="margin-top:34px">A chat I wrote to show how it goes</h3>
+    <p>This is not a real conversation. I wrote it to show how it usually goes. The AI answers sound like real chatbots, polite and sure of themselves. The facts in the blue box are real.</p>
+
+    <div class="card chatcard" style="padding:0;overflow:hidden;background:#111316">
+      <div style="background:var(--card);border-bottom:1px solid var(--line);padding:10px 20px;font-size:13.5px;color:var(--muted)">AI assistant &middot; new chat</div>
+      <div style="padding:18px 20px">
+        <p style="margin:0 0 6px;font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:var(--muted)">Me</p>
+        <p style="background:var(--blue-soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:16px">who invented the first computer and when</p>
+        <p style="margin:0 0 6px;font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:var(--blue)">AI</p>
+        <p style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:16px">The first computer was ENIAC, built in 1946 at Harvard University by John von Neumann. According to a 1998 paper in the Journal of Computer History, he finished it in one year with 12 students.</p>
+        <p style="margin:0 0 6px;font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:var(--muted)">Me</p>
+        <p style="background:var(--blue-soft);border-radius:12px;padding:10px 14px;margin:0 0 14px;font-size:16px">i searched that journal and there is no paper like that. wikipedia says mauchly and eckert built it at the university of pennsylvania</p>
+        <p style="margin:0 0 6px;font-size:12px;letter-spacing:.3px;text-transform:uppercase;color:var(--blue)">AI</p>
+        <p style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0;font-size:16px">You are right, I apologize. I made up that paper. ENIAC was designed by John Mauchly and J. Presper Eckert.</p>
+      </div>
+    </div>
+
+    <div class="card" style="border-color:var(--blue);margin-top:14px">
+      <h3 style="color:var(--blue);font-size:15px;letter-spacing:.3px;text-transform:uppercase">What is actually true</h3>
+      <p style="margin:0">ENIAC was built by <b>Mauchly and Eckert</b> at the <b>University of Pennsylvania</b>. It was finished in <b>1945</b> and shown to the public in <b>February 1946</b>. The journal and the paper do not exist. And when I pushed back, it told me I was wrong and kept going.</p>
+      <p class="src"><b>Source:</b> Wikipedia, <a href="https://en.wikipedia.org/wiki/ENIAC" target="_blank" rel="noopener">ENIAC</a></p>
+    </div>
+  </div>
+</section>
+
+<section id="check">
+  <div class="wrap">
+    <p class="kicker">3 &middot; How to check</p>
+    <h2>How to check an answer before you use it</h2>
+
+    <p>Try it yourself first. There are three claims below. Click one and see if it is real or made up.</p>
+
+    <div class="quiz">
+      <div class="qhead">Real or made up?</div>
+
+      <div class="qitem">
+        <p class="claim">1. A New York lawyer was fined $5,000 after ChatGPT gave him six court cases that do not exist.</p>
+        <button class="qbtn" data-show="v1">Check it</button>
+        <div class="verdict real" id="v1"><span class="tag">Real</span> Reuters reported the fine in June 2023, and the judge's order is public. <a href="https://www.reuters.com/legal/new-york-lawyers-sanctioned-using-fake-chatgpt-cases-legal-brief-2023-06-22/" target="_blank" rel="noopener">reuters.com</a></div>
+      </div>
+
+      <div class="qitem">
+        <p class="claim">2. AI tools sold to lawyers as "hallucination-free" were still wrong between 17% and 33% of the time.</p>
+        <button class="qbtn" data-show="v2">Check it</button>
+        <div class="verdict real" id="v2"><span class="tag">Real</span> That is the finding of the Stanford study on this page, and the paper is public. <a href="https://arxiv.org/abs/2405.20362" target="_blank" rel="noopener">arxiv.org/abs/2405.20362</a></div>
+      </div>
+
+      <div class="qitem">
+        <p class="claim">3. A 1998 paper in the Journal of Computer History says John von Neumann built ENIAC at Harvard.</p>
+        <button class="qbtn" data-show="v3">Check it</button>
+        <div class="verdict fake" id="v3"><span class="tag">Made up</span> No such paper exists. ENIAC was built by Mauchly and Eckert at the University of Pennsylvania. This is the kind of sentence an AI writes when it does not know. <a href="https://en.wikipedia.org/wiki/ENIAC" target="_blank" rel="noopener">en.wikipedia.org/wiki/ENIAC</a></div>
+      </div>
+    </div>
+
+    <p style="margin-top:28px">Here is what I do now, every time.</p>
+
+    <ol class="steps">
+      <li><b>Ask for the source.</b> If it cannot give a real link or a real book, I do not count the answer. A citation can look real and still be fake. The lawyer's six cases had real judges' names on them.</li>
+      <li><b>Search the exact name, date or number.</b> Not the whole sentence, just the name. If the thing is real, you will find it in more than one place.</li>
+      <li><b>Open the link and check it says what the AI said.</b> If the page is dead, or it does not mention it, the answer is wrong.</li>
+      <li><b>Ask the same question again in a new chat.</b> If the answer changes, at least one of the two is made up.</li>
+      <li><b>Do not trust the tone.</b> It writes a true sentence and a false one the same way. Being sure is not the same as being right.</li>
+    </ol>
+  </div>
+</section>
+
+<section id="table">
+  <div class="wrap">
+    <p class="kicker">4 &middot; The teacher's part</p>
+    <h2>Traditional programming vs machine learning</h2>
+    <p class="lead">Every program is a set of instructions. The difference is who writes them. In the first column a person writes the rules. In the second, the person hands over data with the answers already on it, and the computer works out the rules itself.</p>
+
+    <div class="tablewrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">What changes</th>
+            <th scope="col">Traditional programming</th>
+            <th scope="col">Machine learning</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">Effort</th>
+            <td>Writing the rules is quick for a small job. For a big one it is slow and boring, because you have to think of every case yourself.</td>
+            <td>The slow part is the data. Someone has to collect the examples and mark the right answer on each one before training starts.</td>
+          </tr>
+          <tr>
+            <th scope="row">Data</th>
+            <td>It needs no data. The rules are the whole program, so it works from day one.</td>
+            <td>Without data it has nothing. How many examples you give it, and how good they are, decides how good the result is.</td>
+          </tr>
+          <tr>
+            <th scope="row">Accuracy</th>
+            <td>It is exact on the cases the programmer wrote. On a new case nobody thought about, it fails.</td>
+            <td>It is never exact on one single case, but it does better on new ones, because it learned the pattern and not just the list.</td>
+          </tr>
+          <tr>
+            <th scope="row">Explanation</th>
+            <td>It can always tell you why it did something. A human wrote that exact rule.</td>
+            <td>It is a black box. Even the engineers who built it cannot fully explain why it gave one answer and not another.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sources">
+      <h4>Sources for the table</h4>
+      <ol>
+        <li><b>IBM, "What is Machine Learning?"</b> The simplest AI systems are if-then-else rules written by a person, rules-based models "become increasingly brittle" as a job gets more complex, and machine learning needs an "adequate dataset". <a href="https://www.ibm.com/think/topics/machine-learning" target="_blank" rel="noopener">ibm.com/think/topics/machine-learning</a></li>
+        <li><b>IBM, "What is explainable AI?"</b> The "black box", where "not even the engineers or data scientists who create the algorithm can understand or explain what exactly is happening inside them". <a href="https://www.ibm.com/think/topics/explainable-ai" target="_blank" rel="noopener">ibm.com/think/topics/explainable-ai</a></li>
+        <li><b>Wikipedia, "Machine learning"</b> Supervised learning uses training data "labelled with the expected answers", then predicts the answer for new inputs it has never seen. <a href="https://en.wikipedia.org/wiki/Machine_learning" target="_blank" rel="noopener">en.wikipedia.org/wiki/Machine_learning</a></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="conclusion">
+  <div class="wrap">
+    <p class="kicker">5 &middot; Conclusion</p>
+    <h2>So, can we trust it?</h2>
+
+    <div class="answer">
+      <p class="q">The question: can we trust what AI tells us, and how do we check it?</p>
+      <p>My answer: trust it for the writing, not for the facts. It is good at explaining something to you, and at giving you a place to start. It is bad at being a source. The thing guesses the next word, so sometimes it makes up a name, or a whole paper that nobody wrote, and it says it in the same calm voice it uses for everything else.</p>
+      <p>Checking is not hard. It is just boring, and that is why most people skip it. Ask where it got it. Open that page and look. Search the exact name it gave you. Then ask the same question again next week and see if the answer is still the same. If you cannot check it, do not put it in your homework.</p>
+      <p>That is the difference between the two programs on this page. A traditional program does what a person told it to do, so you can read the code and see why. A machine learning model works out its own rules from the data. That is why it does better on new cases, and also why nobody can fully explain its answers. So I use AI. I just do not trust it until I have checked it.</p>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h4>All the sources on this page</h4>
+    <ul>
+      <li>IBM. What is artificial intelligence (AI)? <a href="https://www.ibm.com/think/topics/artificial-intelligence" target="_blank" rel="noopener">ibm.com/think/topics/artificial-intelligence</a></li>
+      <li>Wikipedia. Hallucination (artificial intelligence). <a href="https://en.wikipedia.org/wiki/Hallucination_(artificial_intelligence)" target="_blank" rel="noopener">en.wikipedia.org/wiki/Hallucination_(artificial_intelligence)</a></li>
+      <li>Reuters. New York lawyers sanctioned for using fake ChatGPT cases in legal brief, 26 June 2023. <a href="https://www.reuters.com/legal/new-york-lawyers-sanctioned-using-fake-chatgpt-cases-legal-brief-2023-06-22/" target="_blank" rel="noopener">reuters.com</a></li>
+      <li>The Verge. Google's AI chatbot Bard makes factual error in first demo, 8 February 2023. <a href="https://www.theverge.com/2023/2/8/23590864/google-ai-chatbot-bard-mistake-error-exoplanet-demo" target="_blank" rel="noopener">theverge.com</a></li>
+      <li>BBC News. Glue pizza and eat rocks: Google AI search errors go viral, 24 May 2024. <a href="https://www.bbc.com/news/articles/cd11gzejgz4o" target="_blank" rel="noopener">bbc.com</a></li>
+      <li>CBC News. Air Canada found liable for chatbot's bad advice on plane tickets, 15 February 2024. <a href="https://www.cbc.ca/news/canada/british-columbia/air-canada-chatbot-lawsuit-1.7116416" target="_blank" rel="noopener">cbc.ca</a></li>
+      <li>Magesh et al., Stanford. Hallucination-Free? Assessing the Reliability of Leading AI Legal Research Tools, 2024. <a href="https://arxiv.org/abs/2405.20362" target="_blank" rel="noopener">arxiv.org/abs/2405.20362</a></li>
+      <li>Wikipedia. ENIAC. <a href="https://en.wikipedia.org/wiki/ENIAC" target="_blank" rel="noopener">en.wikipedia.org/wiki/ENIAC</a></li>
+      <li>IBM. What is Machine Learning? <a href="https://www.ibm.com/think/topics/machine-learning" target="_blank" rel="noopener">ibm.com/think/topics/machine-learning</a></li>
+      <li>IBM. What is explainable AI? <a href="https://www.ibm.com/think/topics/explainable-ai" target="_blank" rel="noopener">ibm.com/think/topics/explainable-ai</a></li>
+      <li>Wikipedia. Machine learning. <a href="https://en.wikipedia.org/wiki/Machine_learning" target="_blank" rel="noopener">en.wikipedia.org/wiki/Machine_learning</a></li>
+    </ul>
+    <p class="note">Made by Ibrahim for our group project, December 2026. It is only HTML and CSS, with no frameworks. There are no external files, so the page opens without internet.</p>
+  </div>
+</footer>
+
+<script>
+  // quiz: reveal the verdict for each claim
+  document.querySelectorAll('.qbtn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var box = document.getElementById(btn.getAttribute('data-show'));
+      if (!box) return;
+      var open = box.classList.toggle('show');
+      btn.textContent = open ? 'Hide' : 'Check it';
+    });
+  });
+
+  // highlight the current section in the top nav while scrolling
+  var links = document.querySelectorAll('nav .links a');
+  var sections = [];
+  links.forEach(function (a) {
+    var el = document.querySelector(a.getAttribute('href'));
+    if (el) sections.push({ link: a, el: el });
+  });
+  function markCurrent() {
+    var y = window.scrollY + 120;
+    var current = null;
+    sections.forEach(function (s) { if (s.el.offsetTop <= y) current = s; });
+    links.forEach(function (a) { a.classList.remove('on'); });
+    if (current) current.link.classList.add('on');
+  }
+  window.addEventListener('scroll', markCurrent, { passive: true });
+  markCurrent();
+</script>
+</body>
+</html>
